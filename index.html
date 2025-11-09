@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dobby Memory Match — SentientAGI</title>
+    <!-- Favicons -->
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="./favicon-32.png?v=1"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="./favicon-16.png?v=1"
+    />
+    <link rel="shortcut icon" href="./favicon.ico?v=1" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="./apple-touch-icon.png?v=1"
+    />
+    <meta name="theme-color" content="#0b0f14" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Inter:wght@400;500;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --bg: #0b0f14;
+        --card: #0f141b;
+        --accent: #9ae6ff;
+      }
+      body {
+        background: radial-gradient(
+            1000px 600px at 80% -100px,
+            rgba(32, 75, 110, 0.35),
+            transparent 60%
+          ),
+          var(--bg);
+        font-family: Inter, system-ui, sans-serif;
+      }
+      .title {
+        font-family: Inter, system-ui, sans-serif;
+      }
+      .mono {
+        font-family: "JetBrains Mono", monospace;
+      }
+      .glass {
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.06),
+          rgba(255, 255, 255, 0.02)
+        );
+        backdrop-filter: blur(6px);
+      }
+      .neon-border {
+        box-shadow: 0 0 0 1px rgba(154, 230, 255, 0.3),
+          inset 0 0 24px rgba(154, 230, 255, 0.15);
+      }
+      /* Flip card */
+      .card {
+        perspective: 900px;
+      }
+      .inner {
+        transform-style: preserve-3d;
+        transition: transform 0.35s ease;
+      }
+      .face {
+        backface-visibility: hidden;
+      }
+      .back {
+        transform: rotateY(180deg);
+      }
+      .flipped .inner,
+      .matched .inner {
+        transform: rotateY(180deg);
+      }
+    </style>
+  </head>
+
+  <body class="text-slate-200 selection:bg-cyan-300/20 selection:text-cyan-50">
+    <!-- Header -->
+    <header
+      class="max-w-7xl mx-auto px-6 pt-8 pb-4 flex items-center justify-between"
+    >
+      <a class="flex items-center gap-3" href="/" title="Go to homepage">
+        <img
+          src="artwork1.png"
+          alt="Dobby Logo"
+          class="w-9 h-9 rounded-xl object-cover border border-cyan-300/30"
+        />
+        <span class="title text-slate-100 font-extrabold tracking-tight"
+          >SentientAGI</span
+        >
+        <span class="mono text-xs text-slate-400">/ Dobby Memory</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-4 text-sm text-slate-400">
+        <a href="#game" class="hover:text-slate-100">Game</a>
+        <a href="#about" class="hover:text-slate-100">About</a>
+        <a href="#contact" class="hover:text-slate-100">Contact</a>
+      </nav>
+    </header>
+
+    <!-- Hero -->
+    <section class="max-w-7xl mx-auto px-6 py-8 md:py-12">
+      <div>
+        <h1 class="title text-4xl md:text-5xl font-extrabold leading-tight">
+          Meet <span class="text-cyan-300">Dobby Memory</span>
+        </h1>
+        <p class="mt-4 text-slate-400 max-w-prose">
+          Flip two cards. If the artworks match, they stay open. Clear the board
+          with the fewest moves.
+        </p>
+        <div class="mt-6 flex gap-3">
+          <a
+            href="#game"
+            class="inline-flex items-center gap-2 rounded-2xl px-4 py-2 bg-cyan-400/10 text-cyan-200 border border-cyan-300/40 hover:bg-cyan-400/20"
+          >
+            Play Game
+          </a>
+          <button
+            id="resetTop"
+            class="inline-flex items-center gap-2 rounded-2xl px-4 py-2 bg-white/5 text-slate-200 border border-white/10 hover:bg-white/10"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DM Banner -->
+    <section class="max-w-7xl mx-auto px-6">
+      <div class="glass neon-border rounded-3xl p-6 md:p-7">
+        <h2 class="mono text-lg text-cyan-200">
+          Have a wild idea or a crazy request? 🚀
+        </h2>
+        <p class="text-slate-400 mt-2">
+          We're always down to build cool stuff with you. Shoot me a DM and
+          let's make it happen!
+        </p>
+        <div class="mt-4">
+          <a
+            id="dmBtn"
+            href="https://x.com/DevLabsss"
+            target="_blank"
+            class="inline-flex items-center gap-2 rounded-xl px-4 py-2 bg-cyan-400/10 text-cyan-100 border border-cyan-300/30 hover:bg-cyan-400/20"
+          >
+            → Contact on X
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game -->
+    <section id="game" class="max-w-7xl mx-auto px-6 pt-8 pb-20">
+      <div class="flex items-end justify-between mb-4">
+        <h3 class="title text-2xl font-bold">Memory Match</h3>
+        <div class="text-sm text-slate-400">
+          Uses your <span class="mono">artwork*.png</span> files · 1:1
+        </div>
+      </div>
+
+      <div class="glass neon-border rounded-3xl p-5">
+        <!-- Toolbar -->
+        <div class="flex flex-wrap items-center gap-3 justify-between mb-5">
+          <div class="flex items-center gap-3 text-sm text-slate-300">
+            <span
+              class="inline-flex items-center gap-2 rounded-full px-3 py-1 border border-cyan-300/30 bg-cyan-400/10"
+            >
+              Moves: <b id="moves" class="ml-1 text-white">0</b>
+            </span>
+            <span
+              class="inline-flex items-center gap-2 rounded-full px-3 py-1 border border-cyan-300/30 bg-cyan-400/10"
+            >
+              Time: <b id="time" class="ml-1 text-white">0s</b>
+            </span>
+            <label
+              class="inline-flex items-center gap-2 rounded-full px-3 py-1 border border-white/10 bg-white/5"
+            >
+              Pairs:
+              <select id="pairs" class="bg-transparent outline-none">
+                <option value="6">6</option>
+                <option value="8" selected>8</option>
+                <option value="10">10</option>
+                <option value="12">12</option>
+              </select>
+            </label>
+          </div>
+          <div class="flex gap-2">
+            <button
+              id="reset"
+              class="rounded-xl px-4 py-2 bg-white/5 text-slate-200 border border-white/10 hover:bg-white/10"
+            >
+              Reset Game
+            </button>
+          </div>
+        </div>
+
+        <!-- Grid -->
+        <div
+          id="grid"
+          class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4"
+        ></div>
+
+        <p class="text-xs text-slate-500 mt-4 text-center">
+          Tip: matched cards glow and stay open.
+        </p>
+      </div>
+    </section>
+
+    <!-- About & Contact (same as your page) -->
+    <section id="about" class="max-w-7xl mx-auto px-6 pb-10">
+      <div class="grid md:grid-cols-2 gap-6">
+        <article class="glass neon-border rounded-3xl p-6">
+          <h4 class="title text-xl font-semibold">About this Game</h4>
+          <p class="text-slate-400 mt-2">
+            TailwindCSS + vanilla JS, zero build step. Artwork files are loaded
+            directly from the folder.
+          </p>
+          <ul class="mt-3 text-sm text-slate-400 space-y-1">
+            <li>• Formats: <span class="mono">PNG</span></li>
+            <li>
+              • Up to <span class="mono">20</span> unique pairs (configurable)
+            </li>
+            <li>• Stats: moves &amp; timer</li>
+          </ul>
+        </article>
+        <article id="contact" class="glass neon-border rounded-3xl p-6">
+          <h4 class="title text-xl font-semibold">Contact</h4>
+          <p class="text-slate-400 mt-2">
+            Commission request, feedback, or collaboration? Reach out below.
+          </p>
+          <div class="mt-4 grid sm:grid-cols-2 gap-3">
+            <a
+              href="https://x.com/DevLabsss"
+              target="_blank"
+              class="block rounded-2xl px-4 py-3 border border-cyan-300/30 bg-cyan-400/10 hover:bg-cyan-400/20"
+            >
+              X (Twitter) — <span class="mono">@DevLabsss</span>
+            </a>
+            <a
+              href="https://github.com/DevLabsss"
+              target="_blank"
+              class="block rounded-2xl px-4 py-3 border border-white/10 bg-white/5 hover:bg-white/10"
+            >
+              GitHub — <span class="mono">DevLabsss</span>
+            </a>
+            <a
+              href="https://t.me/DevLabsss"
+              target="_blank"
+              class="block rounded-2xl px-4 py-3 border border-white/10 bg-white/5 hover:bg-white/10"
+            >
+              Telegram — <span class="mono">@DevLabsss</span>
+            </a>
+            <a
+              href="https://t.me/airdroptaskme"
+              target="_blank"
+              class="block rounded-2xl px-4 py-3 border border-cyan-300/30 bg-cyan-400/10 hover:bg-cyan-400/20"
+            >
+              Join Community
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="max-w-7xl mx-auto px-6 pb-10 text-sm text-slate-500">
+      © <span id="year"></span> SentientAGI · Dobby Memory
+    </footer>
+
+    <!-- GAME LOGIC -->
+    <script>
+      document.getElementById("year").textContent = new Date().getFullYear();
+
+      // Build file list from artwork1.png .. artwork20.png (same folder)
+      const IMG_COUNT = 20;
+      const IMG_FILES = Array.from(
+        { length: IMG_COUNT },
+        (_, i) => `artwork${i + 1}.png`
+      );
+
+      const grid = document.getElementById("grid");
+      const movesEl = document.getElementById("moves");
+      const timeEl = document.getElementById("time");
+      const resetBtn = document.getElementById("reset");
+      const resetTop = document.getElementById("resetTop");
+      const pairsSel = document.getElementById("pairs");
+
+      let deck = [],
+        first = null,
+        lock = false,
+        moves = 0,
+        matched = 0,
+        timer = null,
+        seconds = 0;
+
+      const shuffle = (a) => {
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      };
+      const preload = (arr) =>
+        arr.forEach((src) => {
+          const im = new Image();
+          im.src = src;
+        });
+      const startTimer = () => {
+        if (timer) return;
+        timer = setInterval(() => {
+          seconds++;
+          timeEl.textContent = seconds + "s";
+        }, 1000);
+      };
+      const stopTimer = () => {
+        clearInterval(timer);
+        timer = null;
+      };
+
+      function makeDeck(pairs = 8) {
+        if (IMG_FILES.length < pairs) {
+          alert(`Need at least ${pairs} images.`);
+          throw new Error("not enough images");
+        }
+        const chosen = shuffle(IMG_FILES.slice()).slice(0, pairs);
+        preload(chosen);
+        return shuffle([...chosen, ...chosen]).map((src, i) => ({
+          id: i,
+          src,
+          matched: false,
+        }));
+      }
+
+      function render() {
+        grid.innerHTML = "";
+        deck.forEach((c, i) => {
+          const card = document.createElement("div");
+          card.className =
+            "card rounded-2xl border border-slate-700/50 bg-slate-900/30 shadow-[0_10px_30px_rgba(2,6,23,.6)]";
+          const inner = document.createElement("div");
+          inner.className = "inner rounded-2xl";
+          const front = document.createElement("div");
+          front.className =
+            "face front rounded-2xl h-full w-full grid place-items-center border border-slate-700/60 bg-[radial-gradient(220px_120px_at_70%_20%,rgba(125,211,252,.16),transparent_60%),linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01))]";
+          front.innerHTML = `<span class="mono text-4xl text-cyan-200/90">?</span>`;
+          const back = document.createElement("div");
+          back.className =
+            "face back rounded-2xl h-full w-full border border-cyan-300/40 shadow-[0_0_22px_rgba(56,189,248,.25)]";
+          back.innerHTML = `<img src="${c.src}" alt="" class="w-full h-full object-cover rounded-2xl">`;
+
+          inner.appendChild(front);
+          inner.appendChild(back);
+          card.appendChild(inner);
+          card.addEventListener("click", () => flip(i, card));
+          grid.appendChild(card);
+        });
+      }
+
+      function flip(i, el) {
+        if (lock) return;
+        startTimer();
+        const c = deck[i];
+        if (c.matched || el.classList.contains("flipped")) return;
+
+        el.classList.add("flipped");
+
+        if (!first) {
+          first = { i, el, src: c.src };
+          return;
+        }
+
+        moves++;
+        movesEl.textContent = moves;
+        if (c.src === first.src) {
+          c.matched = true;
+          deck[first.i].matched = true;
+          matched += 2;
+          first = null;
+          el.classList.add("matched"); // glow
+          if (matched === deck.length) {
+            stopTimer();
+            setTimeout(
+              () => alert(`You win! Moves: ${moves} • Time: ${seconds}s`),
+              200
+            );
+          }
+        } else {
+          lock = true;
+          setTimeout(() => {
+            el.classList.remove("flipped");
+            first.el.classList.remove("flipped");
+            first = null;
+            lock = false;
+          }, 650);
+        }
+      }
+
+      function reset() {
+        stopTimer();
+        seconds = 0;
+        timeEl.textContent = "0s";
+        moves = 0;
+        movesEl.textContent = "0";
+        matched = 0;
+        first = null;
+        lock = false;
+        deck = makeDeck(parseInt(pairsSel.value, 10));
+        render();
+      }
+
+      resetBtn.addEventListener("click", reset);
+      resetTop.addEventListener("click", reset);
+      pairsSel.addEventListener("change", reset);
+
+      // init
+      reset();
+    </script>
+  </body>
+</html>
